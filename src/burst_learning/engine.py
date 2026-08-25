@@ -17,7 +17,7 @@ from .archive import (
     promote_field_brief,
     verify_existing_archive_copy,
 )
-from .commands import RecoveryBehavior, Role, command_spec
+from .commands import RecoveryBehavior, command_spec
 from .field_brief import FieldBrief, build_field_brief, materialize_field_brief
 from .learn_file import (
     compare_learn_file,
@@ -69,11 +69,9 @@ from .resource_policy import (
 )
 from .store import (
     EpochStore,
-    OperationIntentConflictError,
     StaleEventSequenceError,
     canonical_json_bytes,
     canonical_json_hash,
-    current_event_seq,
     lookup_operation_intent,
     sha256_bytes,
 )
@@ -1875,9 +1873,13 @@ class CommandEngine:
                     requested_outcome == Outcome.ABANDONED.value
                     and payload["capstone_receipt"] is None
                 )
-                if abandonment_before_capstone:
-                    pass
-                elif state.stage is not Stage.CAPSTONE or payload["capstone_receipt"] is None:
+                if (
+                    not abandonment_before_capstone
+                    and (
+                        state.stage is not Stage.CAPSTONE
+                        or payload["capstone_receipt"] is None
+                    )
+                ):
                     raise CommandPolicyError(
                         "writing closeout requires capstone stage and a bound capstone receipt"
                     )

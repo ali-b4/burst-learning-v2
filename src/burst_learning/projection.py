@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
-from .models import BurstState, Phase
+from .models import BurstState
 
 
 MANAGED_SECTION_NAMES = (

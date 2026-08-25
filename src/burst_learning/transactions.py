@@ -432,7 +432,7 @@ class TransactionCoordinator:
         old_state = _read_hash_verified(
             self.store.root, paths.old_state, old.state_hash
         )
-        old_learn = _read_hash_verified(
+        _read_hash_verified(
             self.store.root, paths.old_learn, old.learn_hash
         )
         self._validate_state_pair(

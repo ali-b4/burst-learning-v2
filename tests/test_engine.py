@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from burst_learning.bootstrap import create_epoch
-from burst_learning.archive import build_archive_manifest
 from burst_learning.capabilities import CapabilityContext
 from burst_learning.commands import Role
 from burst_learning.engine import CommandEngine, CommandPermissionError

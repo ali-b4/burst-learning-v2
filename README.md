@@ -2,7 +2,7 @@
 
 Burst Learning v2 is a local, deterministic workflow core for focused learning epochs. During ordinary study, the learner works from one file: `LEARN.md`. The core owns legal state transitions, immutable workflow objects, controlled rendering, validation, recovery, and copy-only archives. Teaching, web research, and semantic judgment stay outside the deterministic core and return structured, hash-bound proposals or receipts.
 
-The repository contains an MVP writing-mode vertical slice and its offline fixture suite. It is an implementation candidate, not an accepted release: the PRD still requires one complete live epoch with Ali before v2 is accepted or any v1 operation is enabled.
+The repository contains an MVP writing-mode vertical slice and its offline fixture suite. It is an implementation candidate, not an accepted release: the acceptance contract still requires one complete live epoch with Ali before v2 is accepted or any v1 operation is enabled.
 
 ## Quick start
 
@@ -44,7 +44,7 @@ Implemented and covered by deterministic fixtures:
 - all MVP registry transitions from intake through writing closeout and archive;
 - deterministic resource, phase, capstone, closeout, and archive gates with explicit semantic boundaries;
 - constrained writing receipts, evidence-bounded field briefs, honest no-brief abandonment, copy-only archives, and generated field-brief indexes;
-- a complete two-phase writing epoch fixture that closes, archives, promotes its brief, and resumes.
+- a complete two-phase writing epoch fixture that closes, archives, promotes its brief, and resumes;
 - a direct no-capstone `none` branch and an early-abandonment fixture that archives without emitting or promoting unsupported knowledge.
 
 Still outside the accepted MVP boundary:
@@ -68,12 +68,11 @@ A complete first draft requires explicit permission in the exact approved writin
 
 ## Contract index
 
-- [Product requirements](docs/BURST_LEARNING_V2_PRD.md)
-- [Visual workflow](docs/BURST_LEARNING_V2_WORKFLOW.html)
 - [Operator guide](docs/OPERATOR_GUIDE.md)
 - [Acceptance status](docs/ACCEPTANCE_STATUS.md)
 - [Normative state schema](schemas/burst-state.schema.json)
 - [Normative typed command registry](src/burst_learning/commands.py)
 - [Learner-facing template](templates/LEARN.md)
+- [Archived product-design rationale](docs/archive/product-design/README.md)
 
-The schema and typed command registry are the runtime authorities. The PRD supplies requirement intent; README and operator prose do not override those contracts.
+The schema and typed command registry are the runtime authorities. Archived product-design documents preserve requirement intent; README and operator prose do not override the runtime contracts.

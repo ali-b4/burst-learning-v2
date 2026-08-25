@@ -2,11 +2,11 @@
 
 **Status:** implementation candidate; automated writing fixture present; live Ali UAT not yet run.
 
-This audit maps the numbered criteria in PRD Section 19 to repository evidence. “Covered” means deterministic evidence exists; it does not mean the product has passed live acceptance. The PRD, schema, and command registry remain authoritative.
+This audit maps the numbered criteria in archived product-design Section 19 to repository evidence. “Covered” means deterministic evidence exists; it does not mean the product has passed live acceptance. The state schema and typed command registry are authoritative at runtime; the archived design records acceptance intent.
 
 ## Coverage summary
 
-| PRD criteria | Automated status | Primary evidence | Remaining acceptance work |
+| Design criteria | Automated status | Primary evidence | Remaining acceptance work |
 |---|---|---|---|
 | AC-01–AC-08: learner usability | Partial | `test_learn_file.py`, `test_validation.py`, `test_engine.py` | Run the live epoch; directly observe one-surface use, session resume, question handling, prerequisite repair, and minimal-delta revision behavior. |
 | AC-09–AC-20: authority, state, integrity | Covered for the local core; host boundary remains | `test_capabilities.py`, `test_commands.py`, `test_models.py`, `test_store.py`, `test_transactions.py`, CLI tests | Exercise the chosen host's real project-agent sandbox. The core does not claim filesystem tamper resistance or independently authenticated identity. |
@@ -55,7 +55,7 @@ This audit maps the numbered criteria in PRD Section 19 to repository evidence. 
 - archive move/delete or other destructive source handling;
 - optional Hermes adapter installation.
 
-None of these capabilities should be enabled merely because the PRD documents a future contract.
+None of these capabilities should be enabled merely because the archived design documents a future contract.
 
 ## Acceptance decision
 

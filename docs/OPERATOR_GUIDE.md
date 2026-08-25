@@ -1,6 +1,6 @@
 # Burst Learning v2 operator guide
 
-This guide describes how to operate the MVP implementation candidate safely. It does not redefine workflow policy. The normative runtime contracts are `schemas/burst-state.schema.json` and `src/burst_learning/commands.py`; the PRD and visual workflow explain product intent.
+This guide describes how to operate the MVP implementation candidate safely. It does not redefine workflow policy. The normative runtime contracts are `schemas/burst-state.schema.json` and `src/burst_learning/commands.py`; the archived product-design documents preserve intent and rationale.
 
 ## 1. Operating boundary
 
@@ -179,13 +179,13 @@ Use these rules:
 
 ## 11. Live UAT protocol
 
-Automated fixtures are necessary but do not satisfy the PRD's live acceptance requirement. Run UAT only in a fresh ignored epoch; leave v1 untouched.
+Automated fixtures are necessary but do not satisfy the product's live acceptance requirement. Run UAT only in a fresh ignored epoch; leave v1 untouched.
 
 Before starting:
 
 1. Run the complete test suite successfully.
 2. Confirm `git status` contains no private epoch or credential material.
-3. Create one writing topic representative of the AI-inference investor example in the PRD.
+3. Create one writing topic representative of the AI-inference investor example in the archived product design.
 4. Confirm Ali will interact only through chat, `LEARN.md`, and the capstone artifact—not state, receipt, or ID files.
 
 During the epoch, observe rather than coach around defects:
@@ -203,7 +203,7 @@ During the epoch, observe rather than coach around defects:
 - the final outcome and, when warranted, field brief are honest and understandable;
 - a separately approved archive copy and searchable brief are produced.
 
-Record each usability failure against PRD acceptance criteria AC-01 through AC-34. Fix failures in code, tests, template, or managed projection; do not add another learner-facing process file. Re-run the fixture suite after every fix. The optional Hermes adapter is considered only after one complete successful live epoch and separate approval.
+Record each usability failure against acceptance criteria AC-01 through AC-34 in the archived product design. Fix failures in code, tests, template, or managed projection; do not add another learner-facing process file. Re-run the fixture suite after every fix. The optional Hermes adapter is considered only after one complete successful live epoch and separate approval.
 
 ## 12. Release checklist
 
