@@ -1,0 +1,29 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+dist/
+build/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Platform and editor metadata
+.DS_Store
+.idea/
+.vscode/
+
+# Private runtime learning data. Keep only empty directory placeholders.
+epochs/**
+!epochs/.gitkeep
+archive/**
+!archive/.gitkeep
+library/field-briefs/**
+!library/field-briefs/.gitkeep
+library/INDEX.md

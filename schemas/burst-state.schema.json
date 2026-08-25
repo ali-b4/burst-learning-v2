@@ -1,0 +1,883 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://burst-learning.local/schemas/burst-state.schema.json",
+  "title": "Burst Learning v2 epoch state",
+  "description": "Normative contract for an epoch's hidden .burst.json control state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "system_version",
+    "policy_version",
+    "template_version",
+    "epoch_id",
+    "title",
+    "created_at",
+    "updated_at",
+    "last_event_seq",
+    "stage",
+    "condition",
+    "outcome",
+    "archive_status",
+    "current_phase_id",
+    "next_action",
+    "approved_plan",
+    "managed_view",
+    "scope",
+    "project",
+    "phases",
+    "resources",
+    "learner_block_hashes",
+    "events",
+    "intake",
+    "plan_revisions",
+    "capstone_contracts",
+    "operations"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "system_version": { "$ref": "#/$defs/version" },
+    "policy_version": { "$ref": "#/$defs/version" },
+    "template_version": { "$ref": "#/$defs/version" },
+    "epoch_id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "updated_at": { "$ref": "#/$defs/timestamp" },
+    "last_event_seq": { "type": "integer", "minimum": 0 },
+    "stage": { "$ref": "#/$defs/stage" },
+    "condition": {
+      "oneOf": [
+        { "$ref": "#/$defs/condition" },
+        { "type": "null" }
+      ]
+    },
+    "outcome": {
+      "oneOf": [
+        { "$ref": "#/$defs/outcome" },
+        { "type": "null" }
+      ]
+    },
+    "archive_status": { "$ref": "#/$defs/archiveStatus" },
+    "current_phase_id": {
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        { "type": "null" }
+      ]
+    },
+    "next_action": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 2000 },
+        { "type": "null" }
+      ]
+    },
+    "approved_plan": {
+      "oneOf": [
+        { "$ref": "#/$defs/approvedRef" },
+        { "type": "null" }
+      ]
+    },
+    "managed_view": { "$ref": "#/$defs/managedView" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "project": { "$ref": "#/$defs/project" },
+    "phases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/phase" }
+    },
+    "resources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/resourceReceipt" }
+    },
+    "learner_block_hashes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/hash" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/eventRecord" }
+    },
+    "intake": {
+      "oneOf": [
+        { "$ref": "#/$defs/intakeRef" },
+        { "type": "null" }
+      ]
+    },
+    "plan_revisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/proposalRef" }
+    },
+    "capstone_contracts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/proposalRef" }
+    },
+    "operations": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/operationRecord" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "outcome": { "type": "null" } },
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": {
+          "condition": { "$ref": "#/$defs/condition" },
+          "next_action": { "type": "string", "minLength": 1 }
+        }
+      },
+      "else": {
+        "properties": {
+          "condition": { "type": "null" },
+          "next_action": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": { "enum": ["completed", "completed_with_gaps"] }
+        },
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": { "stage": { "const": "closeout" } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "archive_status": { "const": "archived_copy" } },
+        "required": ["archive_status"]
+      },
+      "then": {
+        "properties": { "outcome": { "$ref": "#/$defs/outcome" } }
+      }
+    },
+    {
+      "properties": {
+        "plan_revisions": {
+          "contains": {
+            "type": "object",
+            "properties": { "status": { "const": "approved" } },
+            "required": ["status"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        "capstone_contracts": {
+          "contains": {
+            "type": "object",
+            "properties": { "status": { "const": "approved" } },
+            "required": ["status"]
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "approved_plan": { "type": "null" } },
+        "required": ["approved_plan"]
+      },
+      "then": {
+        "properties": {
+          "plan_revisions": {
+            "contains": {
+              "type": "object",
+              "properties": { "status": { "const": "approved" } },
+              "required": ["status"]
+            },
+            "minContains": 0,
+            "maxContains": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "plan_revisions": {
+            "contains": {
+              "type": "object",
+              "properties": { "status": { "const": "approved" } },
+              "required": ["status"]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": { "stage": { "const": "concepts" } },
+            "required": ["stage"]
+          },
+          {
+            "properties": { "outcome": { "type": "null" } },
+            "required": ["outcome"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "current_phase_id": { "$ref": "#/$defs/id" },
+          "phases": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": ["active", "review_requested", "revision_requested"]
+                }
+              },
+              "required": ["status"]
+            },
+            "minContains": 1,
+            "maxContains": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "phases": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": ["active", "review_requested", "revision_requested"]
+                }
+              },
+              "required": ["status"]
+            },
+            "minContains": 0,
+            "maxContains": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "intake",
+        "planning",
+        "resource_validation",
+        "concepts",
+        "capstone",
+        "closeout"
+      ]
+    },
+    "condition": {
+      "type": "string",
+      "enum": ["active", "paused", "blocked"]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["completed", "completed_with_gaps", "abandoned"]
+    },
+    "archiveStatus": {
+      "type": "string",
+      "enum": ["not_archived", "archived_copy"]
+    },
+    "managedView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_id", "learn_file_hash"],
+      "properties": {
+        "object_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/hash" },
+            { "type": "null" }
+          ]
+        },
+        "learn_file_hash": {
+          "oneOf": [
+            { "$ref": "#/$defs/hash" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "object_id": { "type": "null" } },
+            "required": ["object_id"]
+          },
+          "then": {
+            "properties": { "learn_file_hash": { "type": "null" } }
+          },
+          "else": {
+            "properties": { "learn_file_hash": { "$ref": "#/$defs/hash" } }
+          }
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "baseline", "depth_boundary", "out_of_scope"],
+      "properties": {
+        "goal": { "type": "string", "maxLength": 4000 },
+        "baseline": { "type": "string", "maxLength": 4000 },
+        "depth_boundary": { "type": "string", "maxLength": 4000 },
+        "out_of_scope": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "goal",
+        "artifact_path",
+        "authorship_policy",
+        "acceptance_criteria"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["software", "writing", "other", "none"]
+        },
+        "goal": { "type": "string", "maxLength": 4000 },
+        "artifact_path": { "const": "artifact/" },
+        "authorship_policy": { "type": "string", "maxLength": 4000 },
+        "acceptance_criteria": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "learningOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement",
+        "content_hash",
+        "resource_role",
+        "temporal_class",
+        "freshness_budget_days"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "statement": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "content_hash": { "$ref": "#/$defs/hash" },
+        "resource_role": {
+          "type": "string",
+          "enum": ["teaching", "evidence", "definition", "historical", "debate"]
+        },
+        "temporal_class": {
+          "type": "string",
+          "enum": ["stable", "current", "live", "historical"]
+        },
+        "freshness_budget_days": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "temporal_class": { "enum": ["current", "live"] } },
+            "required": ["temporal_class"]
+          },
+          "then": {
+            "properties": {
+              "freshness_budget_days": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      ]
+    },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "status",
+        "outcomes",
+        "prerequisite_phase_ids",
+        "resource_ids",
+        "task_summary",
+        "review_verdict",
+        "unresolved_questions"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "review_requested",
+            "revision_requested",
+            "passed",
+            "deferred_nonblocking"
+          ]
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/learningOutcome" }
+        },
+        "prerequisite_phase_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "resource_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "task_summary": { "type": "string", "maxLength": 4000 },
+        "review_verdict": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": ["pass", "targeted_revision", "defer_nonblocking", "replan"]
+            },
+            { "type": "null" }
+          ]
+        },
+        "unresolved_questions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "passed" } },
+            "required": ["status"]
+          },
+          "then": { "properties": { "review_verdict": { "const": "pass" } } }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "deferred_nonblocking" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": { "review_verdict": { "const": "defer_nonblocking" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "revision_requested" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "review_verdict": { "enum": ["targeted_revision", "replan"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": { "enum": ["active", "review_requested"] }
+            },
+            "required": ["status"]
+          },
+          "then": { "properties": { "review_verdict": { "type": "null" } } }
+        }
+      ]
+    },
+    "resourceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "role",
+        "locator",
+        "content_inspected",
+        "observed_at",
+        "supports_outcome_ids",
+        "does_not_support",
+        "temporal_class",
+        "verdict",
+        "canonical_url",
+        "local_path",
+        "final_url",
+        "content_fingerprint",
+        "etag",
+        "last_modified",
+        "soft_404",
+        "redirected",
+        "access_passed",
+        "human_readable",
+        "published_at",
+        "data_as_of",
+        "freshness_budget_days",
+        "replacement_reason",
+        "predecessor_resource_id",
+        "primer_hash",
+        "provenance_ids"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "role": {
+          "type": "string",
+          "enum": ["teaching", "evidence", "definition", "historical", "debate"]
+        },
+        "locator": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "content_inspected": { "type": "boolean" },
+        "observed_at": { "$ref": "#/$defs/timestamp" },
+        "supports_outcome_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "does_not_support": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "uniqueItems": true
+        },
+        "temporal_class": {
+          "type": "string",
+          "enum": ["stable", "current", "live", "historical"]
+        },
+        "verdict": { "type": "string", "enum": ["pending", "pass", "fail"] },
+        "canonical_url": {
+          "oneOf": [
+            { "type": "string", "format": "uri", "pattern": "^https?://" },
+            { "type": "null" }
+          ]
+        },
+        "local_path": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "final_url": {
+          "oneOf": [
+            { "type": "string", "format": "uri", "pattern": "^https?://" },
+            { "type": "null" }
+          ]
+        },
+        "content_fingerprint": {
+          "oneOf": [
+            { "$ref": "#/$defs/hash" },
+            { "type": "null" }
+          ]
+        },
+        "etag": { "type": ["string", "null"] },
+        "last_modified": { "type": ["string", "null"] },
+        "soft_404": { "type": ["boolean", "null"] },
+        "redirected": { "type": ["boolean", "null"] },
+        "access_passed": { "type": ["boolean", "null"] },
+        "human_readable": { "type": ["boolean", "null"] },
+        "published_at": {
+          "oneOf": [
+            { "$ref": "#/$defs/timestamp" },
+            { "type": "null" }
+          ]
+        },
+        "data_as_of": {
+          "oneOf": [
+            { "$ref": "#/$defs/timestamp" },
+            { "type": "null" }
+          ]
+        },
+        "freshness_budget_days": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        },
+        "replacement_reason": { "type": ["string", "null"], "maxLength": 2000 },
+        "predecessor_resource_id": {
+          "oneOf": [
+            { "$ref": "#/$defs/id" },
+            { "type": "null" }
+          ]
+        },
+        "primer_hash": {
+          "oneOf": [
+            { "$ref": "#/$defs/hash" },
+            { "type": "null" }
+          ]
+        },
+        "provenance_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "canonical_url": { "type": "string" },
+            "local_path": { "type": "null" }
+          }
+        },
+        {
+          "properties": {
+            "canonical_url": { "type": "null" },
+            "local_path": { "type": "string" },
+            "final_url": { "type": "null" }
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": { "temporal_class": { "enum": ["current", "live"] } },
+            "required": ["temporal_class"]
+          },
+          "then": {
+            "properties": {
+              "freshness_budget_days": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "verdict": { "const": "pass" } },
+            "required": ["verdict"]
+          },
+          "then": {
+            "properties": {
+              "content_inspected": { "const": true },
+              "access_passed": { "const": true },
+              "human_readable": { "const": true }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "primer_hash": { "$ref": "#/$defs/hash" } },
+            "required": ["primer_hash"]
+          },
+          "then": { "properties": { "provenance_ids": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "intakeRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "object_id", "content_hash"],
+      "properties": {
+        "status": { "type": "string", "enum": ["proposed", "confirmed"] },
+        "object_id": { "$ref": "#/$defs/hash" },
+        "content_hash": { "$ref": "#/$defs/hash" }
+      }
+    },
+    "proposalRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposal_id", "object_id", "content_hash", "status", "created_at"],
+      "properties": {
+        "proposal_id": { "$ref": "#/$defs/id" },
+        "object_id": { "$ref": "#/$defs/hash" },
+        "content_hash": { "$ref": "#/$defs/hash" },
+        "status": {
+          "type": "string",
+          "enum": ["proposed", "approved", "superseded", "rejected"]
+        },
+        "created_at": { "$ref": "#/$defs/timestamp" }
+      }
+    },
+    "approvedRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposal_id",
+        "object_id",
+        "content_hash",
+        "approval_event_id",
+        "approved_at",
+        "user_origin_ref"
+      ],
+      "properties": {
+        "proposal_id": { "$ref": "#/$defs/id" },
+        "object_id": { "$ref": "#/$defs/hash" },
+        "content_hash": { "$ref": "#/$defs/hash" },
+        "approval_event_id": { "$ref": "#/$defs/id" },
+        "approved_at": { "$ref": "#/$defs/timestamp" },
+        "user_origin_ref": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "eventReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "classification", "detail"],
+      "properties": {
+        "code": { "$ref": "#/$defs/id" },
+        "classification": { "$ref": "#/$defs/id" },
+        "detail": { "type": ["string", "null"], "maxLength": 4000 }
+      }
+    },
+    "eventRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "event_id",
+        "operation_id",
+        "command",
+        "authorized_role",
+        "prior_stage",
+        "resulting_stage",
+        "prior_condition",
+        "resulting_condition",
+        "payload_hash",
+        "object_ids",
+        "system_version",
+        "policy_version",
+        "timestamp",
+        "reason",
+        "proposal_hash",
+        "user_origin_ref"
+      ],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "event_id": { "$ref": "#/$defs/id" },
+        "operation_id": { "$ref": "#/$defs/id" },
+        "command": { "$ref": "#/$defs/id" },
+        "authorized_role": {
+          "type": "string",
+          "enum": [
+            "ali_approval_channel",
+            "ali_owned_file_ingestion",
+            "hermes_controller",
+            "resource_verifier",
+            "project_agent",
+            "deterministic_core"
+          ]
+        },
+        "prior_stage": { "$ref": "#/$defs/stage" },
+        "resulting_stage": { "$ref": "#/$defs/stage" },
+        "prior_condition": {
+          "oneOf": [
+            { "$ref": "#/$defs/condition" },
+            { "type": "null" }
+          ]
+        },
+        "resulting_condition": {
+          "oneOf": [
+            { "$ref": "#/$defs/condition" },
+            { "type": "null" }
+          ]
+        },
+        "payload_hash": { "$ref": "#/$defs/hash" },
+        "object_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/hash" },
+          "uniqueItems": true
+        },
+        "system_version": { "$ref": "#/$defs/version" },
+        "policy_version": { "$ref": "#/$defs/version" },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "reason": { "$ref": "#/$defs/eventReason" },
+        "proposal_hash": {
+          "oneOf": [
+            { "$ref": "#/$defs/hash" },
+            { "type": "null" }
+          ]
+        },
+        "user_origin_ref": { "type": ["string", "null"], "maxLength": 1000 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "proposal_hash": { "type": "null" } },
+            "required": ["proposal_hash"]
+          },
+          "then": { "properties": { "user_origin_ref": { "type": "null" } } },
+          "else": {
+            "properties": {
+              "user_origin_ref": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "command": {
+                "enum": [
+                  "approve_plan",
+                  "approve_capstone_contract",
+                  "approve_closeout",
+                  "archive_copy"
+                ]
+              }
+            },
+            "required": ["command"]
+          },
+          "then": {
+            "properties": {
+              "proposal_hash": { "$ref": "#/$defs/hash" },
+              "user_origin_ref": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "operationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "payload_hash",
+        "event_seq",
+        "event_id",
+        "result_object_ids"
+      ],
+      "properties": {
+        "command": { "$ref": "#/$defs/id" },
+        "payload_hash": { "$ref": "#/$defs/hash" },
+        "event_seq": { "type": "integer", "minimum": 1 },
+        "event_id": { "$ref": "#/$defs/id" },
+        "result_object_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/hash" },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

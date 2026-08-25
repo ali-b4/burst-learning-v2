@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "burst-learning-v2"
+version = "0.1.0"
+description = "Deterministic workflow core for Burst Learning v2"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+classifiers = [
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+  "jsonschema>=4.23,<5",
+]
+
+[project.scripts]
+burst = "burst_learning.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<10",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/burst_learning"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas/burst-state.schema.json" = "burst_learning/schemas/burst-state.schema.json"
