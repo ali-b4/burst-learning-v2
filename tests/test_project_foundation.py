@@ -23,6 +23,12 @@ def test_project_targets_python_313_with_required_dependencies() -> None:
     assert force_include["schemas/burst-state.schema.json"] == (
         "burst_learning/schemas/burst-state.schema.json"
     )
+    assert force_include["schemas/cli-response.schema.json"] == (
+        "burst_learning/schemas/cli-response.schema.json"
+    )
+    assert force_include["templates/LEARN.md"] == (
+        "burst_learning/templates/LEARN.md"
+    )
 
 
 def test_readme_contract_links_resolve() -> None:

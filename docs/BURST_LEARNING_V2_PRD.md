@@ -24,7 +24,7 @@ After Ali approves the plan, an autonomous resource-verification gate runs befor
 
 Conceptual phases come first. They establish only the mechanisms, evidence, and judgments needed for the capstone. One capstone follows. Early phases do not impose disconnected mini-projects.
 
-At closeout, v2 generates one durable `FIELD_BRIEF.md` for future retrieval and archives the process files and capstone. V1 final field briefs may remain searchable, but v1 curricula, ledgers, and templates are not imported as v2 architecture.
+At closeout, v2 generates one durable `FIELD_BRIEF.md` for future retrieval when supported understanding exists, then archives the epoch. An abandonment with no supported understanding records an honest terminal outcome and archives without inventing a brief. V1 final field briefs may remain searchable, but v1 curricula, ledgers, and templates are not imported as v2 architecture.
 
 ---
 
@@ -278,7 +278,7 @@ The project agent receives only the approved project contract and required conte
 
 ### 6.6 Archiver and retriever
 
-**Archiver may:** create a verified archive after Ali approval and promote the final field brief to the searchable library.
+**Archiver may:** create a verified archive after Ali approval and, when one exists, promote the final field brief to the searchable library.
 
 **Retriever may:** search approved final field briefs and explicitly selected historical artifacts. It is read-only.
 
@@ -329,7 +329,7 @@ This contains the capstone. In software mode it is a local project. In writing m
 
 ### 7.7 `FIELD_BRIEF.md` — the durable takeaway
 
-This is generated at closeout from reviewed understanding. It is the only normal epoch artifact promoted into the searchable long-term library.
+This is generated at closeout only from supported, reviewed understanding. It is the only normal epoch artifact promoted into the searchable long-term library. When no supported understanding exists, the approved closeout binds null brief hashes and no brief is created or promoted.
 
 ### 7.8 Archive — the records room
 
@@ -376,7 +376,7 @@ After v2 passes acceptance, one small Hermes skill may point to the v2 README an
 │       │   ├── transactions/          # Pending/committed recovery records
 │       │   └── snapshots/             # Recoverable pre-write learner files
 │       ├── artifact/                 # Created only when capstone opens
-│       └── FIELD_BRIEF.md            # Created only at closeout
+│       └── FIELD_BRIEF.md            # Created at closeout only with supported understanding
 ├── library/
 │   ├── INDEX.md                      # Generated links to searchable field briefs
 │   └── field-briefs/
@@ -389,7 +389,7 @@ After v2 passes acceptance, one small Hermes skill may point to the v2 README an
 
 There is no per-epoch `curriculum.md`, `resources.md`, `explain_backs.md`, `notes.md`, `state.md`, `scoping.md`, or `postmortem.md`.
 
-Their useful functions are folded into the one visible `LEARN.md` surface, the hidden control store, `FIELD_BRIEF.md`, and the archive receipt. Hidden control objects are implementation data, not additional learner navigation.
+Their useful functions are folded into the one visible `LEARN.md` surface, the hidden control store, the optional evidence-bounded `FIELD_BRIEF.md`, and the archive receipt. Hidden control objects are implementation data, not additional learner navigation.
 
 ---
 
@@ -730,14 +730,14 @@ Only the deterministic core writes after evaluating this registry. Reusing an op
 
 **Trigger:** Capstone is reviewed or Ali explicitly ends the epoch.  
 **Input:** Reviewed phases, artifact outcome, unresolved questions.  
-**Process:** Generate a concise field brief and a short process outcome inside `LEARN.md`. The field brief separates supported topic knowledge, learner-demonstrated capabilities with evidence references, untested familiarity, corrected misconceptions, unresolved gaps, learner judgments versus sourced claims, relevant as-of dates, capstone result, and explicit `do not infer` boundaries for future courses. Completion or exposure alone never becomes a mastery claim.  
-**Output:** `FIELD_BRIEF.md`, status proposal, archive proposal.  
-**Authority:** Ali approves the exact final-status and field-brief hashes. Archive approval is a later, separate manifest-bound command.
+**Process:** Generate a short process outcome inside `LEARN.md` and, only when supported understanding exists, a concise field brief. The field brief separates supported topic knowledge, learner-demonstrated capabilities with evidence references, untested familiarity, corrected misconceptions, unresolved gaps, learner judgments versus sourced claims, relevant as-of dates, capstone result, and explicit `do not infer` boundaries for future courses. Completion or exposure alone never becomes a mastery claim.
+**Output:** Status proposal, optional `FIELD_BRIEF.md`, archive proposal.
+**Authority:** Ali approves the exact final-status hash and either the exact field-brief hashes or exact null brief bindings. Archive approval is a later, separate manifest-bound command.
 
 ### W11 — Archive and retrieval
 
 **Trigger:** A terminal outcome is committed and Ali approves the exact archive manifest hash.  
-**Process:** In MVP, compute checksums and copy the complete epoch package to a versioned archive. Copy the approved field brief into `library/field-briefs/`, verify identical hashes, and update the generated library index. Post-MVP movement requires a separate destructive-operation design and approval.  
+**Process:** In MVP, compute checksums and copy the complete epoch package to a versioned archive. When a field brief was approved, copy it into `library/field-briefs/`, verify identical hashes, and update the generated library index. When no brief was warranted, require its absence and skip promotion. Post-MVP movement requires a separate destructive-operation design and approval.
 **Output:** Verified archive receipt.  
 **Policy:** Archived process files are not loaded as current instructions.
 
@@ -872,7 +872,7 @@ Checks:
 - honest terminal status;
 - unresolved gaps preserved;
 - field brief exists only when supported understanding exists;
-- final outcome and field-brief approval hashes are recorded.
+- the final outcome hash and either field-brief hashes or exact null brief bindings are recorded.
 
 ### Archive gate
 
@@ -882,7 +882,7 @@ Checks:
 - the archive manifest hash has explicit Ali approval;
 - destination paths are new or match the same idempotent operation;
 - archive-copy checksums and file counts match the approved manifest;
-- the promoted field brief is byte-identical to the approved field brief;
+- when a field brief exists, the promoted copy is byte-identical to the approved field brief; otherwise no brief is promoted;
 - no source file was moved or deleted.
 
 ### Semantic boundary
@@ -1068,7 +1068,7 @@ V2 MVP is one writing-mode vertical slice. It is accepted only when all of the f
 28. One writing-capstone fixture and one live epoch complete intake, exact plan approval, resource gate, concept phases, exact capstone-contract approval, supported final document, review, session-close receipts, and field brief.
 29. A killed thesis, provider failure, abandonment, and partial supported understanding produce honest outcomes without fabricated output or weakened requirements.
 30. The field brief distinguishes demonstrated learning from exposure, unresolved gaps, learner judgments, sourced claims, as-of dates, and `do not infer` boundaries.
-31. Closeout creates a checksum-verified archive copy only after approval of the exact outcome, field brief, and manifest hashes.
+31. Closeout creates a checksum-verified archive copy only after approval of the exact outcome, nullable field-brief binding, and manifest hashes.
 32. Only approved field-brief copies enter the searchable library; archived process files are excluded from active instruction retrieval.
 33. Core end-to-end fixtures run with outbound networking disabled, no account, no server, no telemetry, and fake semantic/resource adapters.
 34. The runtime contract has one normative command registry and schema. README, workflow prose, and the optional adapter reference requirement IDs rather than duplicating policy text.
@@ -1076,7 +1076,7 @@ V2 MVP is one writing-mode vertical slice. It is accepted only when all of the f
 ### Post-MVP acceptance, explicitly deferred
 
 - Software project-agent execution, including real CLI execution and software-specific receipts.
-- `other` and `none` capstone-mode user acceptance beyond the defined safe branch behavior.
+- `other` capstone-mode execution and acceptance, plus live user acceptance of the implemented `none` branch.
 - Live v1 dry-run/apply/rollback against the real source tree.
 - Archive `move` mode and destructive-source handling.
 - Optional Hermes adapter installation.
@@ -1234,16 +1234,16 @@ Ali approves the argument map. The writing agent works only in `artifact/`. Each
 
 ---
 
-## 24. Decisions still requiring Ali approval before implementation
+## 24. Resolved MVP decisions and post-MVP boundary
 
-1. Exact v2 runtime root; proposed: `/Users/ali/Documents/hermes/burst-learning-v2`.
-2. Whether writing capstones may include AI-generated first drafts by default or only outlines/editing.
-3. Which product mechanism, if any, supplies a user-originated approval action that Hermes cannot synthesize; otherwise approvals remain explicitly audit controls.
-4. Whether the optional Hermes adapter should be created after the complete MVP fixture suite or only after one successful live epoch.
-5. Which post-MVP capability should be designed and enabled first.
+1. The v2 repository and runtime root is `/Users/ali/Documents/hermes/burst-learning-v2`; private epochs, archives, and the field-brief library live in Git-ignored subdirectories.
+2. Writing support defaults to evidence organization, outlining, and editing. A complete AI-generated first draft requires explicit opt-in in the exact approved capstone contract.
+3. The MVP has no independently authenticated human-action mechanism. Proposal-hash approvals and user-origin references are explicitly auditable workflow controls, not adversarial identity authentication.
+4. The optional Hermes adapter is considered only after one successful live epoch and separate Ali approval.
+5. No post-MVP capability is selected or enabled by this decision. Software project-agent execution, live v1 migration, archive movement, and additional capstone modes each require a separate proposal and acceptance gate.
 
 ---
 
 ## 25. Definition of done
 
-The system is done when Ali can begin an epoch, understand every task without a helper conversation, complete concept phases, build one useful capstone, stop and resume without reconstruction, receive complete reviews, and close out with a searchable field brief—while opening no process file other than `LEARN.md` and the capstone artifact.
+The system is done when Ali can begin an epoch, understand every task without a helper conversation, complete concept phases, build one useful capstone, stop and resume without reconstruction, receive complete reviews, and close out with a searchable field brief whenever supported understanding exists—while opening no process file other than `LEARN.md` and the capstone artifact.

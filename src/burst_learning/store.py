@@ -1377,6 +1377,11 @@ def _require_single_file_recovery_behavior(state: Mapping[str, Any]) -> None:
     single_file_behaviors = {
         RecoveryBehavior.ATOMIC_STATE_REPLACE,
         RecoveryBehavior.CONTENT_OBJECT_THEN_STATE,
+        # The archive coordinator completes and verifies a copy before asking
+        # this writer for the final single-file event append.  At the storage
+        # layer the remaining durability shape is still one atomic state
+        # replacement; archive policy is enforced by that coordinator/engine.
+        RecoveryBehavior.VERIFIED_ARCHIVE_COPY,
     }
     if recovery_behavior not in single_file_behaviors:
         raise SingleFileCommitRejectedError(command, recovery_behavior.value)

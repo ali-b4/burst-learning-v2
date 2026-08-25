@@ -246,6 +246,7 @@ class TransactionCoordinator:
             )
 
             paths = self._paths(transaction_id)
+            self._discard_recordless_preparations(paths)
             self._require_paths_unused(paths)
 
             # The pending record is written last.  A crash before it leaves
@@ -849,6 +850,51 @@ class TransactionCoordinator:
             raise TransactionAlreadyExistsError(
                 f"transaction recovery path already exists: {path}"
             )
+
+    def _discard_recordless_preparations(self, paths: "_TransactionPaths") -> None:
+        """Remove inert preparation files left before the WAL record existed.
+
+        The record is the commit protocol's authority boundary.  Without it,
+        these exact transaction-ID files can neither be recovered nor affect
+        the authoritative pair; retaining them would only make an otherwise
+        safe same-operation retry impossible.
+        """
+
+        try:
+            record_info = os.lstat(paths.record)
+        except FileNotFoundError:
+            record_info = None
+        except OSError as exc:
+            raise TransactionError(
+                f"cannot inspect transaction record {paths.record}: {exc}"
+            ) from exc
+        if record_info is not None:
+            return
+
+        changed_parents: set[Path] = set()
+        for path in (paths.old_state, paths.old_learn, paths.new_state, paths.new_learn):
+            confined = resolve_confined_path(self.store.root, path)
+            try:
+                info = os.lstat(confined)
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                raise TransactionError(
+                    f"cannot inspect recordless preparation {confined}: {exc}"
+                ) from exc
+            if stat.S_ISLNK(info.st_mode) or not stat.S_ISREG(info.st_mode):
+                raise TransactionAlreadyExistsError(
+                    f"unsafe recordless transaction path exists: {confined}"
+                )
+            try:
+                os.unlink(confined)
+            except OSError as exc:
+                raise TransactionError(
+                    f"cannot remove inert transaction preparation {confined}: {exc}"
+                ) from exc
+            changed_parents.add(confined.parent)
+        for parent in changed_parents:
+            _fsync_directory(parent)
 
     def _checkpoint(self, point: FaultPoint) -> None:
         if self.fault_injector is not None:

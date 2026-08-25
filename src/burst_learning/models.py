@@ -11,7 +11,7 @@ content-addressed objects; state contains only compact references and receipts.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields, is_dataclass
+from dataclasses import InitVar, dataclass, field, fields, is_dataclass
 from datetime import UTC, datetime
 from enum import Enum
 from functools import lru_cache
@@ -315,8 +315,13 @@ class BurstState:
     plan_revisions: tuple[ProposalRef, ...] = ()
     capstone_contracts: tuple[ProposalRef, ...] = ()
     operations: Mapping[str, OperationRecord] = field(default_factory=dict)
+    # Command handlers sometimes need to assemble a prospective transition
+    # before its event has been appended.  The value is constructor-only and
+    # never appears in the wire/schema contract.  Only the engine's private
+    # transition helper uses it; every persisted/final model validates fully.
+    _defer_validation: InitVar[bool] = False
 
-    def __post_init__(self) -> None:
+    def __post_init__(self, _defer_validation: bool) -> None:
         # Snapshot and expose mappings read-only.  Frozen dataclasses protect
         # attribute binding; MappingProxyType also prevents item assignment.
         object.__setattr__(
@@ -329,7 +334,8 @@ class BurstState:
             "operations",
             MappingProxyType(dict(self.operations)),
         )
-        self._validate_invariants()
+        if not _defer_validation:
+            self._validate_invariants()
 
     @classmethod
     def initial(

@@ -400,8 +400,8 @@
         <div class="grid-label" role="rowheader">artifact/ capstone workspace</div>
         <div class="permission yes"><strong>Own</strong><span>judgments + final</span></div>
         <div class="permission propose"><strong>Coordinate</strong><span>approved contract</span></div>
-        <div class="permission commit"><strong>Gate</strong><span>opens sandbox</span></div>
-        <div class="permission work"><strong>Work</strong><span>sandbox only</span></div>
+        <div class="permission commit"><strong>Gate</strong><span>contract + confined path</span></div>
+        <div class="permission work"><strong>Work</strong><span>host sandbox required</span></div>
 
         <div class="grid-label" role="rowheader">System runtime and policy</div>
         <div class="permission yes"><strong>Approve</strong><span>separate workflow</span></div>
@@ -501,30 +501,30 @@
       {
         label: "Capstone",
         title: "Open one approved project",
-        summary: "After prerequisites pass, Ali approves the exact execution contract. The project agent is confined to artifact/ and cannot weaken acceptance criteria.",
-        state: "approve_capstone(hash) → sandbox opens",
+        summary: "After prerequisites pass, Ali approves the exact execution contract. Core file operations stay inside artifact/; an external project agent remains disabled unless the host supplies a real process/tool sandbox.",
+        state: "approve_capstone(hash) → confined workspace authorized",
         roles: [
           ["ali", "Ali", "Owns thesis, consequential judgments, acceptance, and final voice."],
           ["agent", "Hermes", "Proposes the execution contract and coordinates review."],
-          ["artifact", "Project agent", "Works only inside the approved artifact sandbox."],
-          ["core", "Core", "Verifies approval and controls workspace access and state."]
+          ["artifact", "Project agent", "Works only when a host-enforced artifact sandbox is available."],
+          ["core", "Core", "Verifies approval, confines library file operations, and controls state; it does not launch an agent."]
         ]
       },
       {
         label: "Closeout",
         title: "Record honest learning, not ceremonial completion",
-        summary: "The field brief distinguishes demonstrated capability from exposure, preserves gaps and uncertainty, and can treat a killed thesis as successful learning.",
+        summary: "When supported understanding exists, the field brief distinguishes demonstrated capability from exposure and preserves gaps and uncertainty. A no-support abandonment closes honestly without inventing one.",
         state: "approve_closeout(hash) → outcome committed",
         roles: [
-          ["agent", "Hermes", "Proposes the outcome, process reflection, and evidence-bounded field brief."],
-          ["ali", "Ali", "Approves the exact final outcome and field-brief hashes."],
+          ["agent", "Hermes", "Proposes the outcome, process reflection, and an evidence-bounded field brief only when warranted."],
+          ["ali", "Ali", "Approves the exact final outcome and either field-brief hashes or null brief bindings."],
           ["core", "Core", "Commits a terminal outcome with no invented mastery claims."]
         ]
       },
       {
         label: "Archive",
         title: "Copy, verify, retrieve safely",
-        summary: "MVP creates a checksum-verified archive copy. Only the approved field brief enters the library; archived curricula never become current instructions.",
+        summary: "MVP creates a checksum-verified archive copy. An approved field brief enters the library when present; archived curricula never become current instructions.",
         state: "archive_copy(manifest hash) → archived_copy",
         roles: [
           ["ali", "Ali", "Approves the exact archive manifest."],

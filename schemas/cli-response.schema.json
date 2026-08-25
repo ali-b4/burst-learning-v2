@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://burst-learning.local/schemas/cli-response.schema.json",
+  "title": "Burst Learning v2 CLI response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ok", "command", "data", "error"],
+  "properties": {
+    "ok": {"type": "boolean"},
+    "command": {"type": "string", "minLength": 1},
+    "data": {"type": ["object", "null"]},
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "code", "message"],
+          "properties": {
+            "type": {"type": "string", "minLength": 1},
+            "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "message": {"type": "string"},
+            "issues": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"ok": {"const": true}}},
+      "then": {
+        "properties": {
+          "data": {"type": "object"},
+          "error": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"ok": {"const": false}}},
+      "then": {
+        "properties": {
+          "error": {"type": "object"}
+        }
+      }
+    }
+  ]
+}

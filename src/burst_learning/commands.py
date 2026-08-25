@@ -151,6 +151,7 @@ _COMMANDS = (
         "state",
         guards=("receipt_schema_valid", "approved_outcome_referenced"),
         recovery_behavior=RecoveryBehavior.CONTENT_OBJECT_THEN_STATE,
+        conditions=ALL_CONDITIONS,
     ),
     _spec(
         "record_semantic_support",
@@ -161,6 +162,7 @@ _COMMANDS = (
         "state",
         guards=("exact_resource_outcome_hashes", "limitations_present"),
         recovery_behavior=RecoveryBehavior.CONTENT_OBJECT_THEN_STATE,
+        conditions=ALL_CONDITIONS,
     ),
     _spec(
         "pass_resource_gate",
@@ -174,6 +176,7 @@ _COMMANDS = (
             "approval_envelope_unchanged",
         ),
         recovery_behavior=RecoveryBehavior.ATOMIC_STATE_REPLACE,
+        conditions=ALL_CONDITIONS,
         internal_only=True,
     ),
     _spec(
